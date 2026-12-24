@@ -105,8 +105,8 @@ final class OpenMissionControlCore: ObservableObject {
         }
 
         // macOS 27 will not admit a new window into Mission Control after it has started.
-        // Keep a transparent, stationary surface alive so its contents can be shown later.
-        prepareOverlayWindow()
+        // Order a compact, stationary window on each display before Mission Control starts.
+        prepareOverlayWindows()
 
         // Configure Mission Control monitor
         MissionControlMonitor.shared.setHandler { [weak self] state in
@@ -154,7 +154,7 @@ final class OpenMissionControlCore: ObservableObject {
         InputEventMonitor.shared.stop()
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         hideOverlay()
-        destroyOverlayWindow()
+        destroyOverlayWindows()
         isRunning = false
 
         logger.info("OpenMissionControlCore stopped.")
@@ -222,7 +222,7 @@ final class OpenMissionControlCore: ObservableObject {
             guard overlayRect?.contains(location) != true else { return }
 
             // Keep the hit-test state until mouse-up, but hide the visual overlay while the button is held so a drag cannot cause it to reappear.
-            overlayContentView?.isHidden = true
+            activeContent?.isHidden = true
             isOverlayHovered = false
         }
 
@@ -349,8 +349,14 @@ final class OpenMissionControlCore: ObservableObject {
 
     // MARK: - Overlay Management
 
-    private var overlayWindow: NSWindow?
-    private var overlayContentView: NSHostingView<OverlayView>?
+    private struct OverlaySurface {
+        let window: NSWindow
+        let content: NSHostingView<OverlayView>
+        var layout: OverlayLayout
+    }
+
+    private var surfaces: [CGDirectDisplayID: OverlaySurface] = [:]
+    private var activeContent: NSHostingView<OverlayView>?
     private var previousWindowFrames: [CGWindowID: CGRect]?
     private(set) var overlayRect: CGRect?
     private(set) var hoveredWindow: [String: Any]?
@@ -366,10 +372,21 @@ final class OpenMissionControlCore: ObservableObject {
             // overlay. Do not let that stale update make the content visible again.
             guard isOverlayShown, !isMouseEventActive else { return }
 
-            if let rect = overlayRect {
-                let isHovering = hoveredWindow != nil && rect.contains(mouseLocation)
-                if isOverlayHovered != isHovering { isOverlayHovered = isHovering }
-                if isHovering { return }
+            guard
+                let surface = surfaces.values.first(where: {
+                    $0.layout.cgBounds.contains(mouseLocation)
+                })
+            else {
+                clearHover()
+                return
+            }
+
+            let isHovering =
+                activeContent === surface.content && overlayRect?.contains(mouseLocation) == true
+            if isOverlayHovered != isHovering { isOverlayHovered = isHovering }
+            if isHovering {
+                surface.content.isHidden = false
+                return
             }
 
             // Find window under mouse
@@ -383,9 +400,6 @@ final class OpenMissionControlCore: ObservableObject {
 
                 // Check if mouse is within this window's bounds
                 if windowFrame.contains(mouseLocation) {
-                    // Convert CG top-left coordinates to NSWindow bottom-left coordinates
-                    let screenHeight =
-                        NSScreen.screens.first?.frame.height ?? NSScreen.main?.frame.height ?? 0
                     let sizing = OverlaySizing(scale: overlayButtonScale)
 
                     let showQuit =
@@ -403,32 +417,23 @@ final class OpenMissionControlCore: ObservableObject {
                         as? Bool ?? SettingsDefaults.showZoomButton
                     let buttonCount = [showQuit, showClose, showMinimize, showZoom].filter { $0 }
                         .count
-                    let overlayWidth = sizing.width(buttonCount: buttonCount)
-                    let windowWidth = overlayWidth + 2 * sizing.margin
-                    let windowHeight = sizing.height + 2 * sizing.margin
-                    let convertedY = screenHeight - y - windowHeight
-
-                    let newFrame = NSRect(
-                        x: x, y: convertedY, width: windowWidth, height: windowHeight)
-                    if let overlayWindow, let overlayContentView {
-                        overlayContentView.frame = OverlayWindowPositioner.setFrame(
-                            newFrame, for: overlayWindow, cgOrigin: CGPoint(x: x, y: y))
-                        overlayContentView.isHidden = false
-                        overlayContentView.needsDisplay = true
+                    let placement = surface.layout.placement(
+                        for: windowFrame, sizing: sizing, buttonCount: buttonCount)
+                    if activeContent !== surface.content {
+                        activeContent?.isHidden = true
+                        activeContent = surface.content
                     }
-
-                    let cgOverlayRect = CGRect(
-                        x: x + sizing.margin, y: y + sizing.margin, width: overlayWidth,
-                        height: sizing.height)
-                    overlayRect = cgOverlayRect
+                    surface.content.frame = OverlayWindowPositioner.setFrame(
+                        placement.appKitFrame, for: surface.window, cgOrigin: placement.cgOrigin)
+                    surface.content.isHidden = false
+                    surface.content.needsDisplay = true
+                    overlayRect = placement.hitRect
                     hoveredWindow = windowInfo
                     return
                 }
             }
 
-            hoveredWindow = nil
-            overlayRect = nil
-            overlayContentView?.isHidden = true
+            clearHover()
         }
     }
 
@@ -558,7 +563,7 @@ final class OpenMissionControlCore: ObservableObject {
     }
 
     func showOverlay() {
-        prepareOverlayWindow()
+        if surfaces.isEmpty { prepareOverlayWindows() }
 
         if windowFetchTimer == nil {
             previousWindowFrames = nil
@@ -580,10 +585,7 @@ final class OpenMissionControlCore: ObservableObject {
         isOverlayShown = framesAreStable
 
         guard framesAreStable else {
-            overlayContentView?.isHidden = true
-            overlayRect = nil
-            hoveredWindow = nil
-            isOverlayHovered = false
+            clearHover()
             return
         }
 
@@ -605,13 +607,18 @@ final class OpenMissionControlCore: ObservableObject {
             })
     }
 
-    func hideOverlay(keepInputMonitoring: Bool = false) {
-        previousWindowFrames = nil
-        isOverlayShown = false
-        overlayContentView?.isHidden = true
+    private func clearHover() {
+        activeContent?.isHidden = true
+        activeContent = nil
         overlayRect = nil
         hoveredWindow = nil
         isOverlayHovered = false
+    }
+
+    func hideOverlay(keepInputMonitoring: Bool = false) {
+        previousWindowFrames = nil
+        isOverlayShown = false
+        clearHover()
 
         if keepInputMonitoring { return }
 
@@ -626,21 +633,59 @@ final class OpenMissionControlCore: ObservableObject {
         showOverlay()
     }
 
-    private func prepareOverlayWindow() {
-        guard overlayWindow == nil else { return }
+    func screenParametersDidChange() {
+        guard isRunning else { return }
 
-        let desktopFrame = NSScreen.screens.reduce(CGRect.null) { frame, screen in
-            frame.union(screen.frame)
-        }
-        guard !desktopFrame.isNull, !desktopFrame.isEmpty else {
-            logger.error("Could not determine the desktop frame for the overlay window.")
+        // Discard hit targets from the old layout. The running timer will wait
+        // for stable thumbnail frames again if Mission Control is still active.
+        hideOverlay(keepInputMonitoring: true)
+        prepareOverlayWindows()
+    }
+
+    private func prepareOverlayWindows() {
+        let screens = NSScreen.screens
+        guard let primary = screens.first else {
+            destroyOverlayWindows()
             return
         }
 
-        let initialFrame = CGRect(
-            origin: desktopFrame.origin, size: OverlayWindowPositioner.initialWindowSize)
+        var updated: [CGDirectDisplayID: OverlaySurface] = [:]
+        for screen in screens where !screen.frame.isEmpty {
+            guard
+                let id = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")]
+                    as? CGDirectDisplayID
+            else {
+                logger.warning("Could not identify the display for an overlay window.")
+                continue
+            }
+
+            let layout = OverlayLayout(screenFrame: screen.frame, primaryTop: primary.frame.maxY)
+            guard var surface = surfaces.removeValue(forKey: id) else {
+                updated[id] = makeOverlaySurface(on: screen, layout: layout)
+                continue
+            }
+
+            // Preserve windows already admitted to Mission Control on surviving displays.
+            if surface.layout != layout {
+                let frame = CGRect(
+                    origin: screen.frame.origin, size: OverlayWindowPositioner.initialWindowSize)
+                surface.window.setFrame(frame, display: false, animate: false)
+                surface.layout = layout
+            }
+            updated[id] = surface
+        }
+
+        // Only disconnected displays remain in the old collection.
+        for surface in surfaces.values { surface.window.close() }
+        surfaces = updated
+    }
+
+    private func makeOverlaySurface(on screen: NSScreen, layout: OverlayLayout) -> OverlaySurface {
+        // With an explicit screen, the initial content rect is relative to that screen.
+        let initialFrame = CGRect(origin: .zero, size: OverlayWindowPositioner.initialWindowSize)
         let window = NSWindow(
-            contentRect: initialFrame, styleMask: [.borderless], backing: .buffered, defer: false)
+            contentRect: initialFrame, styleMask: [.borderless], backing: .buffered, defer: false,
+            screen: screen)
         window.level = .screenSaver
         window.collectionBehavior = [
             .canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle
@@ -661,19 +706,13 @@ final class OpenMissionControlCore: ObservableObject {
         overlayView.isHidden = true
         contentView.addSubview(overlayView)
 
-        overlayWindow = window
-        overlayContentView = overlayView
-
-        // The surface must be ordered before Mission Control starts.
-        // Keep it compact so it cannot obscure desktop previews or create desktop-wide tracking areas.
         window.orderFrontRegardless()
+        return OverlaySurface(window: window, content: overlayView, layout: layout)
     }
 
-    private func destroyOverlayWindow() {
-        overlayContentView?.removeFromSuperview()
-        overlayContentView = nil
-        overlayWindow?.close()
-        overlayWindow = nil
+    private func destroyOverlayWindows() {
+        for surface in surfaces.values { surface.window.close() }
+        surfaces.removeAll()
     }
 
     private func restartApp() {

@@ -44,6 +44,10 @@ import Sparkle
         return false
     }
 
+    func applicationDidChangeScreenParameters(_: Notification) {
+        OpenMissionControlCore.shared.screenParametersDidChange()
+    }
+
     func applicationWillTerminate(_: Notification) {
         if let userDefaultsObserver {
             NotificationCenter.default.removeObserver(userDefaultsObserver)
