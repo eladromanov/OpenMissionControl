@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
 
 /// Mouse events, window bounds and hit tests use global Core Graphics coordinates.
 /// Only the AppKit window frame needs the opposite vertical axis.

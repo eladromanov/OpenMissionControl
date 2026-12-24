@@ -1,6 +1,9 @@
 // From the repository root:
 // swiftc OpenMissionControl/Utilities/Overlay{Sizing,Layout}.swift Tests/OverlayLayoutTests.swift -o /tmp/overlay-tests && /tmp/overlay-tests
 import Foundation
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
 
 @main struct OverlayLayoutTests {
     static func main() {
