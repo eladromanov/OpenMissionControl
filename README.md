@@ -1,6 +1,6 @@
-# Open Mission Control
+# Open Mission Control Local
 
-**Open Mission Control** is an open-source alternative to [Mission Control Plus](https://www.fadel.io/missioncontrolplus). It aims to enhance the macOS Mission Control experience by adding window management controls directly to the Mission Control view.
+This fork of [Open Mission Control](https://github.com/nohackjustnoobb/OpenMissionControl) adds window controls to Mission Control on multiple displays. It installs as a separate app and has no built-in updater.
 
 ![Demo](demo.gif)
 
@@ -21,34 +21,25 @@
   - **Right-click**: Minimize, Maximize, Close, Quit, or None.
   - **Middle-click**: Minimize, Maximize, Close, Quit, or None.
 
-## Installation & Usage
+## Build and install
 
-### Option 1: Install via Homebrew (Recommended)
-
-You can easily install Open Mission Control using [Homebrew](https://brew.sh/):
+Use Xcode on macOS. From the repository root, run the following to build the Release app and reveal it in Finder.
 
 ```bash
-brew install --cask nohackjustnoobb/tap/openmissioncontrol
+./build.sh --app-only && open -R "build/Build/Products/Release/Open Mission Control Local.app"
 ```
 
-### Option 2: Manual Installation
+1. If you use the original app or an earlier build of this fork, turn off **Launch at Login** in that copy and quit it. Both apps monitor the same mouse and keyboard events, so run only one at a time.
+2. Drag **Open Mission Control Local.app** into **Applications** and open it from there. The original app can stay installed.
+3. Grant the requested accessibility permission for the new copy. Choose your preferred settings and enable **Launch at Login** if desired.
 
-1. Download the app from the [latest release](https://github.com/nohackjustnoobb/OpenMissionControl/releases/latest).
-2. Move the app to your `/Applications` folder.
-3. If macOS says the app is damaged, run the following command in your terminal to remove the quarantine flag:
-
-```bash
-sudo xattr -rd com.apple.quarantine /Applications/Open\ Mission\ Control.app
-```
+Release uses `dev.local.OpenMissionControl` and Debug uses `dev.local.OpenMissionControl.debug`. They keep separate preferences. Launching either local build quits the other local build.
 
 ### Updates
 
-Sparkle updates are available in version 1.2.0 and later. You can then use **Check for Updates…** from the menu bar or **Settings → About**. If you’re using an earlier version, install the latest release through Homebrew or GitHub Releases.
+Quit the local app, run `git pull --ff-only`, then rebuild and replace the local copy in Applications. Homebrew and the upstream release downloads install the original app.
 
-### First-Time Setup
-
-1. Open the app and grant permission under **Device Control and Data Access** on macOS 27, or **Accessibility** on earlier macOS versions, when prompted in System Settings.
-2. _Note: Sometimes an app restart is needed for it to function properly._
+To package a disk image, run `./build.sh` without arguments. This step requires Node.js and produces `OpenMissionControlLocal.dmg`.
 
 ### Developer Note
 
@@ -62,11 +53,11 @@ git config core.hooksPath .githooks
 
 ### Permission appears missing after an update
 
-If Open Mission Control asks you to grant permission after an update even though System Settings shows it as enabled, remove the existing entry and grant access again.
+If Open Mission Control Local asks you to grant permission after an update even though System Settings shows it as enabled, remove the existing entry and grant access again.
 
-1. Quit Open Mission Control.
-2. In System Settings, open **Device Control and Data Access** on macOS 27 or **Accessibility** on earlier versions. Select **Open Mission Control** and remove it from the list.
-3. Reopen Open Mission Control and follow the prompt to grant permission again. If needed, open the app's settings and click **Grant** under **Permissions**.
+1. Quit Open Mission Control Local.
+2. In System Settings, open **Device Control and Data Access** on macOS 27 or **Accessibility** on earlier versions. Select **Open Mission Control Local** and remove it from the list.
+3. Reopen Open Mission Control Local and follow the prompt to grant permission again. If needed, open the app's settings and click **Grant** under **Permissions**.
 
 ## Credits
 

@@ -7,7 +7,6 @@
 
 import AppKit
 import Combine
-import Sparkle
 import SwiftUI
 
 class SettingsViewManager: NSObject, ObservableObject {
@@ -15,9 +14,9 @@ class SettingsViewManager: NSObject, ObservableObject {
 
     private var settingsWindowController: NSWindowController?
 
-    func showSettings(updater: SPUUpdater?) {
+    func showSettings() {
         if settingsWindowController == nil {
-            let settingsView = SettingsView(updater: updater)
+            let settingsView = SettingsView()
             let hostingController = NSHostingController(rootView: settingsView)
 
             let window = NSWindow(
@@ -30,9 +29,7 @@ class SettingsViewManager: NSObject, ObservableObject {
             window.contentViewController = hostingController
             window.isReleasedWhenClosed = true
             window.delegate = self
-            window.title =
-                Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String
-                ?? "Open Mission Control"
+            window.title = AppIdentity.displayName
 
             settingsWindowController = NSWindowController(window: window)
         }

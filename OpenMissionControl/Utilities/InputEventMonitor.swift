@@ -31,7 +31,7 @@ class InputEventMonitor {
         SettingsDefaults.acceptRemoteInput
 
     private let logger = Logger(
-        subsystem: "dev.travisxu.OpenMissionControl", category: "InputEventMonitor")
+        subsystem: AppIdentity.bundleIdentifier, category: "InputEventMonitor")
 
     private var clickHandler: ClickHandler?
     private var mouseDownHandler: MouseDownHandler?

@@ -7,8 +7,7 @@
 
 import AppKit
 
-let bundleIdentifiers = ["dev.travisxu.OpenMissionControl", "dev.travisxu.OpenMissionControl.debug"]
-let runningApps = bundleIdentifiers.flatMap {
+let runningApps = AppIdentity.localBundleIdentifiers.flatMap {
     NSRunningApplication.runningApplications(withBundleIdentifier: $0)
 }
 let currentPID = ProcessInfo.processInfo.processIdentifier

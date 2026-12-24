@@ -51,7 +51,7 @@ enum Instigator: Int, CaseIterable, DisplayNameable {
 final class OpenMissionControlCore: ObservableObject {
     static let shared = OpenMissionControlCore()
     private let logger = Logger(
-        subsystem: "dev.travisxu.OpenMissionControl", category: "OpenMissionControlCore")
+        subsystem: AppIdentity.bundleIdentifier, category: "OpenMissionControlCore")
 
     // MARK: - Window State
 

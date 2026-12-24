@@ -6,30 +6,13 @@
 	objectVersion = 77;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		E47F456030CFC507005CA179 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = E47F455F30CFC507005CA179 /* Sparkle */; };
-/* End PBXBuildFile section */
-
 /* Begin PBXFileReference section */
-		E4EEF9F92F63CD2F00951B5F /* OpenMissionControl.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenMissionControl.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E4EEF9F92F63CD2F00951B5F /* Open Mission Control Local.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Open Mission Control Local.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
-
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		E42F687C2F6720E600F750D4 /* Exceptions for "OpenMissionControl" folder in "OpenMissionControl" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-			);
-			target = E4EEF9F82F63CD2F00951B5F /* OpenMissionControl */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		E4EEF9FB2F63CD2F00951B5F /* OpenMissionControl */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				E42F687C2F6720E600F750D4 /* Exceptions for "OpenMissionControl" folder in "OpenMissionControl" target */,
-			);
 			path = OpenMissionControl;
 			sourceTree = "<group>";
 		};
@@ -40,7 +23,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E47F456030CFC507005CA179 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -58,7 +40,7 @@
 		E4EEF9FA2F63CD2F00951B5F /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				E4EEF9F92F63CD2F00951B5F /* OpenMissionControl.app */,
+				E4EEF9F92F63CD2F00951B5F /* Open Mission Control Local.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -82,11 +64,8 @@
 				E4EEF9FB2F63CD2F00951B5F /* OpenMissionControl */,
 			);
 			name = OpenMissionControl;
-			packageProductDependencies = (
-				E47F455F30CFC507005CA179 /* Sparkle */,
-			);
 			productName = OpenMissionControl;
-			productReference = E4EEF9F92F63CD2F00951B5F /* OpenMissionControl.app */;
+			productReference = E4EEF9F92F63CD2F00951B5F /* Open Mission Control Local.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -113,9 +92,6 @@
 			);
 			mainGroup = E4EEF9F02F63CD2F00951B5F;
 			minimizedProjectReferenceProxies = 1;
-			packageReferences = (
-				E47F455E30CFC507005CA179 /* XCRemoteSwiftPackageReference "Sparkle" */,
-			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E4EEF9FA2F63CD2F00951B5F /* Products */;
 			projectDirPath = "";
@@ -183,7 +159,6 @@
 				COPY_PHASE_STRIP = NO;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = 27YQ6QDS2R;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -248,7 +223,6 @@
 				COPY_PHASE_STRIP = NO;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = 27YQ6QDS2R;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -277,15 +251,14 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = NO;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = OpenMissionControl/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Open Mission Control";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(PRODUCT_NAME) (Debug)";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -295,8 +268,8 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = 1.2.1;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.travisxu.OpenMissionControl.debug;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.local.OpenMissionControl.debug;
+				PRODUCT_NAME = "Open Mission Control Local";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -315,15 +288,14 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = NO;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = OpenMissionControl/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Open Mission Control";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(PRODUCT_NAME)";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -333,8 +305,8 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = 1.2.1;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.travisxu.OpenMissionControl;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.local.OpenMissionControl;
+				PRODUCT_NAME = "Open Mission Control Local";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -368,24 +340,6 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		E47F455E30CFC507005CA179 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/sparkle-project/Sparkle";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.11.0;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		E47F455F30CFC507005CA179 /* Sparkle */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = E47F455E30CFC507005CA179 /* XCRemoteSwiftPackageReference "Sparkle" */;
-			productName = Sparkle;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = E4EEF9F12F63CD2F00951B5F /* Project object */;
 }

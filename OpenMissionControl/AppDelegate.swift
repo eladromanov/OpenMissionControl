@@ -7,22 +7,14 @@
 
 import AppKit
 import Foundation
-import Sparkle
 
 @MainActor class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private var userDefaultsObserver: NSObjectProtocol?
     private let openSettingsOnLaunch: Bool
-    private let updaterController: SPUStandardUpdaterController?
 
     init(openSettingsOnLaunch: Bool = false) {
         self.openSettingsOnLaunch = openSettingsOnLaunch
-        #if DEBUG
-            updaterController = nil
-        #else
-            updaterController = SPUStandardUpdaterController(
-                startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
-        #endif
         super.init()
     }
 
@@ -34,7 +26,6 @@ import Sparkle
         OpenMissionControlCore.shared.start()
         observeUserDefaults()
         setupStatusItem()
-        updaterController?.startUpdater()
 
         if openSettingsOnLaunch { openSettings() }
     }
@@ -59,8 +50,7 @@ import Sparkle
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         updateStatusItemVisibility()
 
-        let appName =
-            Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "Open Mission Control"
+        let appName = AppIdentity.displayName
         let appVersion =
             Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
         let appBuild = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "Unknown"
@@ -76,15 +66,6 @@ import Sparkle
             title: "\(appName) v\(appVersion) (\(appBuild))", action: nil, keyEquivalent: "")
         titleItem.isEnabled = false
         menu.addItem(titleItem)
-
-        if let updaterController {
-            let updateItem = NSMenuItem(
-                title: "Check for Updates…",
-                action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)),
-                keyEquivalent: "")
-            updateItem.target = updaterController
-            menu.addItem(updateItem)
-        }
 
         menu.addItem(.separator())
 
@@ -116,7 +97,7 @@ import Sparkle
     }
 
     @objc private func openSettings() {
-        SettingsViewManager.shared.showSettings(updater: updaterController?.updater)
+        SettingsViewManager.shared.showSettings()
     }
 
     @objc private func quitApp() { NSApplication.shared.terminate(nil) }

@@ -8,7 +8,6 @@
 import ApplicationServices
 import Combine
 import OSLog
-import Sparkle
 import SwiftUI
 
 // MARK: - Icon color gradient builders
@@ -188,10 +187,6 @@ private enum SettingsTab: Hashable {
 // MARK: - Main Settings View
 
 struct SettingsView: View {
-    let updater: SPUUpdater?
-
-    @State private var canCheckForUpdates = false
-    @State private var automaticallyChecksForUpdates = false
     @AppStorage(SettingsDefaults.Key.showMenuBarIcon) private var showMenuBarIcon: Bool =
         SettingsDefaults.showMenuBarIcon
     @AppStorage(SettingsDefaults.Key.showQuitButton) private var showQuitButton: Bool =
@@ -230,7 +225,7 @@ struct SettingsView: View {
     @State private var launchAtLogin: Bool = LaunchAtLoginManager.isEnabled
     @State private var selectedTab: SettingsTab = .general
     private let logger = Logger(
-        subsystem: "dev.travisxu.OpenMissionControl", category: "SettingsView")
+        subsystem: AppIdentity.bundleIdentifier, category: "SettingsView")
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -406,11 +401,8 @@ struct SettingsView: View {
                     SettingsCard {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(
-                                    Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String
-                                        ?? "Open Mission Control"
-                                )
-                                .font(.system(size: 13, weight: .medium))
+                                Text(AppIdentity.displayName)
+                                    .font(.system(size: 13, weight: .medium))
 
                                 if let version = Bundle.main.infoDictionary?[
                                     "CFBundleShortVersionString"] as? String,
@@ -420,21 +412,13 @@ struct SettingsView: View {
                                     Text("Version \(version) (\(build))").font(.system(size: 11))
                                         .foregroundStyle(.secondary)
                                 }
-
-                                if let updater {
-                                    Button("Check for Updates…") { updater.checkForUpdates() }
-                                        .controlSize(.small).disabled(!canCheckForUpdates)
-                                        .onReceive(updater.publisher(for: \.canCheckForUpdates)) {
-                                            canCheckForUpdates = $0
-                                        }
-                                }
                             }
 
                             Spacer()
 
                             Link(
                                 destination: URL(
-                                    string: "https://github.com/nohackjustnoobb/OpenMissionControl")!
+                                    string: "https://github.com/eladromanov/OpenMissionControl")!
                             ) {
                                 HStack(spacing: 4) {
                                     Text("GitHub")
@@ -444,20 +428,6 @@ struct SettingsView: View {
                             .font(.system(size: 12)).foregroundColor(.blue)
                         }
                         .padding(.horizontal, 14).padding(.vertical, 12)
-
-                        if let updater {
-                            SettingsDivider()
-
-                            SettingToggleRow(
-                                title: "Automatically check for updates",
-                                isOn: Binding(
-                                    get: { automaticallyChecksForUpdates },
-                                    set: { updater.automaticallyChecksForUpdates = $0 })
-                            )
-                            .onReceive(updater.publisher(for: \.automaticallyChecksForUpdates)) {
-                                automaticallyChecksForUpdates = $0
-                            }
-                        }
                     }
                 }
             }

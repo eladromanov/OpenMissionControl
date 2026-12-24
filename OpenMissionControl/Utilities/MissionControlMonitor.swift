@@ -62,7 +62,7 @@ class MissionControlMonitor {
     // MARK: - Properties
 
     private let logger = Logger(
-        subsystem: "dev.travisxu.OpenMissionControl", category: "MissionControlMonitor")
+        subsystem: AppIdentity.bundleIdentifier, category: "MissionControlMonitor")
 
     private var handler: StateHandler?
     private(set) var isMonitoring: Bool = false

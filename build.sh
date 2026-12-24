@@ -1,30 +1,29 @@
 #!/bin/bash
+set -eu
 
-# Exit immediately if a command exits with a non-zero status.
-set -e
+cd "$(dirname "$0")"
+app="build/Build/Products/Release/Open Mission Control Local.app"
 
-# Check if npm is installed
-if ! command -v npm &> /dev/null
-then
-    echo "Error: npm is not installed. Please install Node.js/npm to automatically install dependencies."
-    exit 1
-fi
+case "${1:-}" in
+    --app-only) ;;
+    "")
+        if ! command -v npx >/dev/null; then
+            echo "Install Node.js to package a DMG, or use ./build.sh --app-only." >&2
+            exit 1
+        fi
+        ;;
+    *) echo "Usage: ./build.sh [--app-only]" >&2; exit 1 ;;
+esac
 
-echo "Building OpenMissionControl..."
-rm -rf build
 xcodebuild -project OpenMissionControl.xcodeproj -scheme OpenMissionControl \
-    -configuration Release -derivedDataPath ./build -disableAutomaticPackageResolution build
+    -configuration Release -derivedDataPath ./build build
+codesign --verify --deep --strict "$app"
+echo "Built $app"
 
-echo "Renaming app..."
-mv "build/Build/Products/Release/OpenMissionControl.app" "build/Build/Products/Release/Open Mission Control.app"
-codesign --verify --deep --strict "build/Build/Products/Release/Open Mission Control.app"
-
-echo "Creating DMG..."
-npx create-dmg "build/Build/Products/Release/Open Mission Control.app" --no-version-in-filename --overwrite --no-code-sign -y
-
-echo "Renaming DMG..."
-if [ -f "Open Mission Control.dmg" ]; then
-    mv "Open Mission Control.dmg" "OpenMissionControl.dmg"
+if [ "${1:-}" = "--app-only" ]; then
+    exit 0
 fi
 
-echo "Build and DMG creation completed successfully!"
+npx --yes create-dmg "$app" --no-version-in-filename --overwrite --no-code-sign
+mv "Open Mission Control Local.dmg" "OpenMissionControlLocal.dmg"
+echo "Created OpenMissionControlLocal.dmg"

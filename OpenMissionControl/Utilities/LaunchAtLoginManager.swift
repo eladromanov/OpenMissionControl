@@ -42,10 +42,6 @@ enum LaunchAtLoginManager {
 
     // MARK: - Internals
 
-    private static var bundleID: String {
-        Bundle.main.bundleIdentifier ?? "dev.travisxu.OpenMissionControl"
-    }
-
     private static var executablePath: String { Bundle.main.executablePath ?? "" }
 
     private static var launchAgentsURL: URL {
@@ -53,7 +49,9 @@ enum LaunchAtLoginManager {
             "Library/LaunchAgents")
     }
 
-    private static var plistURL: URL { launchAgentsURL.appendingPathComponent("\(bundleID).plist") }
+    private static var plistURL: URL {
+        launchAgentsURL.appendingPathComponent("\(AppIdentity.bundleIdentifier).plist")
+    }
 
     private static func buildPlist() -> String {
         """
@@ -62,7 +60,7 @@ enum LaunchAtLoginManager {
         <plist version="1.0">
         <dict>
             <key>Label</key>
-            <string>\(bundleID)</string>
+            <string>\(AppIdentity.bundleIdentifier)</string>
             <key>ProgramArguments</key>
             <array>
                 <string>\(executablePath)</string>
